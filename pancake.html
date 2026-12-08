@@ -250,6 +250,7 @@
       width: 0%;
       border-radius: 999px;
       background: #e9c88b;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
       transition: width 0.08s linear, background 0.2s ease;
     }
 
@@ -703,7 +704,7 @@
         cy = H * 0.545;
         panR = Math.min(W * 0.455, H * 0.36);
         fireR = panR * 0.58;
-        pan.r = panR * 0.255;
+        pan.r = panR * 0.285;
 
         const limit = panR - pan.r * 0.35;
         const d = Math.hypot(pan.x, pan.y);
@@ -1258,7 +1259,7 @@
         // ---- heat
         const pulse = 0.5 + 0.5 * Math.sin(G.time * 2.2);
         const heatG = ctx.createRadialGradient(cx, cy, panR * 0.05, cx, cy, fireR * 1.75);
-        const heatA = 0.16 + pulse * 0.07;
+        const heatA = 0.2 + pulse * 0.09;
         heatG.addColorStop(0, "rgba(255,150,60," + (heatA + 0.1).toFixed(3) + ")");
         heatG.addColorStop(0.55, "rgba(255,120,40," + heatA.toFixed(3) + ")");
         heatG.addColorStop(1, "rgba(255,90,20,0)");
@@ -1368,15 +1369,15 @@
         if (!spinning) {
           ctx.beginPath();
           ctx.ellipse(0, pan.r * 0.085, rx * 0.995, ry * 0.99, 0, 0, TAU);
-          ctx.fillStyle = rgb(cRGB, 0.62, -8);
+          ctx.fillStyle = rgb(cRGB, 0.72, -6);
           ctx.fill();
         }
 
         // face
-        const faceG = ctx.createRadialGradient(-rx * 0.32, -ry * 0.38, rx * 0.06, 0, 0, rx * 1.02);
-        faceG.addColorStop(0, rgb(cRGB, 1.12, 12));
-        faceG.addColorStop(0.55, rgb(cRGB, 1, 0));
-        faceG.addColorStop(1, rgb(cRGB, 0.8, -10));
+        const faceG = ctx.createRadialGradient(-rx * 0.22, -ry * 0.26, rx * 0.14, 0, 0, rx * 1.05);
+        faceG.addColorStop(0, rgb(cRGB, 1.06, 7));
+        faceG.addColorStop(0.68, rgb(cRGB, 0.99, 0));
+        faceG.addColorStop(1, rgb(cRGB, 0.85, -7));
 
         ctx.beginPath();
         ctx.ellipse(0, 0, rx, Math.max(1, ry), 0, 0, TAU);
@@ -1451,8 +1452,15 @@
         // crisp rim
         ctx.beginPath();
         ctx.ellipse(0, 0, rx, Math.max(1, ry), 0, 0, TAU);
-        ctx.strokeStyle = rgb(cRGB, 0.68, -6);
-        ctx.lineWidth = Math.max(1.2, rx * 0.055);
+        ctx.strokeStyle = rgb(cRGB, 0.8, -4);
+        ctx.lineWidth = Math.max(1.2, rx * 0.06);
+        ctx.stroke();
+
+        // rounded edge highlight, so the disc reads as a pancake and not a ball
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.985, Math.max(1, ry * 0.985), 0, 0, TAU);
+        ctx.strokeStyle = "rgba(255,240,214,0.14)";
+        ctx.lineWidth = Math.max(1, rx * 0.035);
         ctx.stroke();
 
         // inner soft highlight + golden glow cue
