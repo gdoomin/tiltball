@@ -541,10 +541,10 @@
       const MAX_TILT = 32;          // degrees shown at the edge of the play range
       const GOLD_LO = 65;
       const GOLD_HI = 95;
-      const BURN = 108;
+      const BURN = 112;
       const IDEAL = 80;
       const FLIP_DUR = 0.66;        // seconds airborne
-      const COOK_RATE = 12.5;       // % per second inside the fire zone
+      const COOK_RATE = 11;          // % per second inside the fire zone
       const FRICTION = 2.8;
 
       // ---------- small helpers ----------
@@ -826,6 +826,10 @@
         overlayBtn.textContent = "다시 도전";
         overlay.classList.add("show");
         flipBtn.disabled = true;
+        pan.mode = "rest";
+        pan.cook = [0, 0];
+        bubbles.length = 0;
+        updateMeters();
         statusText.textContent = "게임 종료 · 최고 " + G.best + "점";
       }
 
