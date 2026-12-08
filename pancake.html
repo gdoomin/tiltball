@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b120c" />
+  <title>🍳 팬케이크 뒤집기</title>
+  <style>
+    :root {
+      --bg-top: #2a1b12;
+      --bg-bottom: #140c08;
+      --glow: rgba(255, 166, 78, 0.16);
+      --text: #f9efe2;
+      --muted: #bda98f;
+      --panel: rgba(30, 20, 14, 0.72);
+      --panel-border: rgba(255, 208, 160, 0.16);
+      --track: rgba(255, 240, 225, 0.14);
+      --gold: #f2ab4d;
+      --gold-soft: rgba(242, 171, 77, 0.18);
+      --danger: #f2705f;
+      --good: #83d69b;
+      --btn-bg: rgba(48, 33, 24, 0.9);
+      --btn-border: rgba(255, 208, 160, 0.2);
+      --shadow: rgba(0, 0, 0, 0.5);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg-top: #fdf4e7;
+        --bg-bottom: #eddbc2;
+        --glow: rgba(255, 190, 110, 0.35);
+        --text: #2c1d12;
+        --muted: #8a735c;
+        --panel: rgba(255, 251, 244, 0.86);
+        --panel-border: rgba(120, 80, 40, 0.18);
+        --track: rgba(90, 60, 30, 0.16);
+        --gold: #c4761a;
+        --gold-soft: rgba(196, 118, 26, 0.14);
+        --danger: #c33f2e;
+        --good: #2f8b52;
+        --btn-bg: rgba(255, 249, 240, 0.92);
+        --btn-border: rgba(120, 80, 40, 0.2);
+        --shadow: rgba(90, 60, 30, 0.25);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg-bottom);
+      color: var(--text);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+
+    .app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      height: 100dvh;
+      padding: calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 0 0 auto;
+      padding: 0 2px;
+    }
+
+    .hud-left { min-width: 0; }
+
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .status {
+      margin-top: 3px;
+      font-size: 11.5px;
+      line-height: 1.3;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 54vw;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .hearts {
+      display: flex;
+      gap: 1px;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .heart {
+      color: #ea5a4c;
+      transition: color 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .heart.lost {
+      color: var(--muted);
+      opacity: 0.3;
+      transform: scale(0.82);
+    }
+
+    .score-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.05;
+    }
+
+    .score {
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+    }
+
+    .best {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      border-radius: 24px;
+      overflow: hidden;
+      touch-action: none;
+      background: var(--bg-bottom);
+      box-shadow: inset 0 0 0 1px var(--panel-border), inset 0 8px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .meters {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      width: min(62%, 214px);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 7px 9px;
+      border-radius: 13px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .meter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .meter-row .label {
+      width: 34px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .meter-row.cooking .label { color: var(--gold); }
+
+    .meter-row.cooking .label::after {
+      content: "🔥";
+      font-size: 8px;
+      margin-left: 1px;
+    }
+
+    .meter-row.hot .label { color: var(--danger); }
+
+    .meter {
+      position: relative;
+      flex: 1 1 auto;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--track);
+      overflow: hidden;
+    }
+
+    .band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 65%;
+      width: 30%;
+      background: linear-gradient(90deg, rgba(242, 171, 77, 0.22), rgba(242, 171, 77, 0.5), rgba(242, 171, 77, 0.22));
+      border-left: 1px solid rgba(242, 171, 77, 0.55);
+      border-right: 1px solid rgba(242, 171, 77, 0.55);
+    }
+
+    .meter .fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: #e9c88b;
+      transition: width 0.08s linear, background 0.2s ease;
+    }
+
+    .meter .val {
+      width: 30px;
+      flex-shrink: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .combo {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(242, 171, 77, 0.4);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.94);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .combo.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .sensor-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--btn-border);
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sensor-btn.show { display: flex; }
+
+    .controls {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 14px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 12px 14px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.965); }
+
+    .btn-flat {
+      flex: 0 0 auto;
+      font-size: 12px;
+      color: var(--muted);
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    .btn-flip {
+      flex: 1 1 auto;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #2a1708;
+      background: linear-gradient(180deg, #ffc978, #ee9a35);
+      border-color: rgba(255, 220, 170, 0.6);
+      box-shadow: 0 4px 14px rgba(238, 154, 53, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-flip:disabled {
+      opacity: 0.42;
+      box-shadow: none;
+    }
+
+    @media (prefers-color-scheme: light) {
+      .btn-flip { color: #2a1708; }
+      .btn-flat { color: var(--muted); }
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(12, 7, 4, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 10;
+    }
+
+    .overlay.show { display: flex; }
+
+    .card {
+      width: 100%;
+      max-width: 320px;
+      padding: 22px 20px 18px;
+      border-radius: 22px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .card .emoji { font-size: 34px; line-height: 1; }
+
+    .card h1 {
+      margin: 8px 0 4px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .card .sub {
+      margin: 0 0 14px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .card ul {
+      margin: 0 0 16px;
+      padding: 0;
+      list-style: none;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .card ul li { padding-left: 18px; position: relative; }
+    .card ul li::before {
+      content: "·";
+      position: absolute;
+      left: 6px;
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .card .big-score {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0 2px;
+    }
+
+    .card .record {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .card button {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #2a1708;
+      background: linear-gradient(180deg, #ffc978, #ee9a35);
+      border-color: rgba(255, 220, 170, 0.6);
+      box-shadow: 0 6px 18px rgba(238, 154, 53, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="hud">
+      <div class="hud-left">
+        <div class="title"><span>🍳</span><span>팬케이크 뒤집기</span></div>
+        <div class="status" id="statusText">기울여서 굽고, 톡 눌러 뒤집어요</div>
+      </div>
+      <div class="hud-right">
+        <div class="hearts" id="hearts"></div>
+        <div class="score-wrap">
+          <div class="score" id="scoreVal">0</div>
+          <div class="best" id="bestVal">BEST 0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="canvas"></canvas>
+
+      <div class="meters" id="meters">
+        <div class="meter-row" id="rowA">
+          <span class="label">앞면</span>
+          <div class="meter"><div class="band"></div><div class="fill" id="fillA"></div></div>
+          <span class="val" id="valA">0%</span>
+        </div>
+        <div class="meter-row" id="rowB">
+          <span class="label">뒷면</span>
+          <div class="meter"><div class="band"></div><div class="fill" id="fillB"></div></div>
+          <span class="val" id="valB">0%</span>
+        </div>
+      </div>
+
+      <div class="combo" id="comboVal"></div>
+      <button class="sensor-btn" id="sensorBtn" type="button">📱 센서 켜기</button>
+
+      <div class="overlay show" id="overlay">
+        <div class="card">
+          <div class="emoji" id="overlayEmoji">🍳</div>
+          <h1 id="overlayTitle">팬케이크 뒤집기</h1>
+          <p class="sub" id="overlaySub">양면을 골든존(65~95%)에 맞춰 구워 완성하세요</p>
+          <ul id="overlayList">
+            <li>폰을 기울이면 팬케이크가 미끄러져요</li>
+            <li>가운데 화력존에 머물수록 빨리 익어요</li>
+            <li>톡 누르거나 폰을 위로 튕기면 뒤집혀요</li>
+            <li>팬 밖으로 떨어지면 하트 -1, 3개 다 잃으면 끝</li>
+          </ul>
+          <div id="overlayExtra"></div>
+          <button id="overlayBtn" type="button">시작하기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-flat" id="calibrateBtn" type="button">영점 맞추기</button>
+      <button class="btn-flip" id="flipBtn" type="button">뒤집기!</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TAU = Math.PI * 2;
+
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+
+      const statusText = document.getElementById("statusText");
+      const heartsEl = document.getElementById("hearts");
+      const scoreValEl = document.getElementById("scoreVal");
+      const bestValEl = document.getElementById("bestVal");
+      const comboEl = document.getElementById("comboVal");
+
+      const rowA = document.getElementById("rowA");
+      const rowB = document.getElementById("rowB");
+      const fillA = document.getElementById("fillA");
+      const fillB = document.getElementById("fillB");
+      const valA = document.getElementById("valA");
+      const valB = document.getElementById("valB");
+
+      const flipBtn = document.getElementById("flipBtn");
+      const calibrateBtn = document.getElementById("calibrateBtn");
+      const sensorBtn = document.getElementById("sensorBtn");
+
+      const overlay = document.getElementById("overlay");
+      const overlayEmoji = document.getElementById("overlayEmoji");
+      const overlayTitle = document.getElementById("overlayTitle");
+      const overlaySub = document.getElementById("overlaySub");
+      const overlayList = document.getElementById("overlayList");
+      const overlayExtra = document.getElementById("overlayExtra");
+      const overlayBtn = document.getElementById("overlayBtn");
+
+      // ---------- tunning ----------
+      const MAX_TILT = 32;          // degrees shown at the edge of the play range
+      const GOLD_LO = 65;
+      const GOLD_HI = 95;
+      const BURN = 108;
+      const IDEAL = 80;
+      const FLIP_DUR = 0.66;        // seconds airborne
+      const COOK_RATE = 12.5;       // % per second inside the fire zone
+      const FRICTION = 2.8;
+
+      // ---------- small helpers ----------
+      const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), 1 | t);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // batter -> golden -> burnt colour ramp
+      const COOK_STOPS = [
+        [0, [247, 233, 201]],
+        [18, [246, 226, 182]],
+        [40, [241, 208, 145]],
+        [60, [233, 180, 106]],
+        [74, [219, 154, 76]],
+        [84, [199, 128, 58]],
+        [92, [171, 102, 42]],
+        [100, [132, 74, 32]],
+        [106, [86, 47, 24]],
+        [114, [48, 27, 16]],
+        [126, [24, 14, 9]]
+      ];
+
+      function faceRGB(c) {
+        c = clamp(c, 0, 126);
+        for (let i = 1; i < COOK_STOPS.length; i++) {
+          const p1 = COOK_STOPS[i][0];
+          if (c <= p1) {
+            const p0 = COOK_STOPS[i - 1][0];
+            const a = COOK_STOPS[i - 1][1];
+            const b = COOK_STOPS[i][1];
+            const t = (c - p0) / (p1 - p0);
+            return [
+              Math.round(lerp(a[0], b[0], t)),
+              Math.round(lerp(a[1], b[1], t)),
+              Math.round(lerp(a[2], b[2], t))
+            ];
+          }
+        }
+        return COOK_STOPS[COOK_STOPS.length - 1][1];
+      }
+
+      const rgb = (c, mul, add) => {
+        const m = mul === undefined ? 1 : mul;
+        const a = add === undefined ? 0 : add;
+        return "rgb(" +
+          Math.round(clamp(c[0] * m + a, 0, 255)) + "," +
+          Math.round(clamp(c[1] * m + a, 0, 255)) + "," +
+          Math.round(clamp(c[2] * m + a, 0, 255)) + ")";
+      };
+
+      // ---------- canvas metrics ----------
+      let W = 320, H = 480, DPR = 1;
+      let cx = 160, cy = 240, panR = 140, fireR = 81;
+
+      // ---------- palette (re-read on theme change) ----------
+      let C = {};
+      function readPalette() {
+        const cs = getComputedStyle(document.documentElement);
+        const g = (n, fb) => {
+          const v = cs.getPropertyValue(n).trim();
+          return v || fb;
+        };
+        C = {
+          bgTop: g("--bg-top", "#2a1b12"),
+          bgBottom: g("--bg-bottom", "#140c08"),
+          glow: g("--glow", "rgba(255,166,78,0.16)"),
+          text: g("--text", "#f9efe2"),
+          muted: g("--muted", "#bda98f"),
+          gold: g("--gold", "#f2ab4d"),
+          danger: g("--danger", "#f2705f"),
+          good: g("--good", "#83d69b")
+        };
+      }
+
+      // ---------- game state ----------
+      const G = {
+        state: "ready",        // ready | playing | over
+        score: 0,
+        best: Number(localStorage.getItem("pancake_best_score") || 0) || 0,
+        hearts: 3,
+        combo: 0,
+        served: 0,
+        time: 0
+      };
+
+      const pan = {
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        r: 36,
+        cook: [0, 0],
+        down: 0,
+        mode: "rest",   // rest | air | fall | serve | spawn
+        t: 0,
+        seed: 1,
+        fallDir: { x: 1, y: 0 }
+      };
+
+      let spots = [];
+      let shake = 0;
+      let smoothX = 0;
+      let smoothY = 0;
+
+      const bubbles = [];
+      const steam = [];
+      const sparks = [];
+      const floats = [];
+      let steamTimer = 0;
+      let statusTimer = 0;
+      let meterTimer = 0;
+
+      // ---------- sensors ----------
+      let rawGamma = 0;
+      let rawBeta = 0;
+      let zeroGamma = 0;
+      let zeroBeta = 0;
+      let hasCalibration = false;
+      let sensorActive = false;
+      let sensorAsked = false;
+      let accAvg = 9.8;
+      let lastJerk = 0;
+
+      // ---------- pointer fallback ----------
+      const drag = {
+        active: false,
+        moved: false,
+        startX: 0,
+        startY: 0,
+        t0: 0,
+        tx: 0,
+        ty: 0
+      };
+
+      // ---------- sizing ----------
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        W = Math.max(200, Math.round(rect.width));
+        H = Math.max(220, Math.round(rect.height));
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        cx = W / 2;
+        cy = H * 0.545;
+        panR = Math.min(W * 0.455, H * 0.36);
+        fireR = panR * 0.58;
+        pan.r = panR * 0.255;
+
+        const limit = panR - pan.r * 0.35;
+        const d = Math.hypot(pan.x, pan.y);
+        if (d > limit && d > 0) {
+          pan.x = (pan.x / d) * limit;
+          pan.y = (pan.y / d) * limit;
+        }
+        buildSpots();
+      }
+
+      function buildSpots() {
+        const rnd = mulberry32(pan.seed);
+        spots = [];
+        for (let i = 0; i < 18; i++) {
+          const a = rnd() * TAU;
+          const rr = Math.sqrt(rnd()) * 0.84;
+          spots.push({
+            x: Math.cos(a) * rr,
+            y: Math.sin(a) * rr * 0.94,
+            r: 0.05 + rnd() * 0.1,
+            delay: rnd() * 0.5
+          });
+        }
+      }
+
+      // ---------- HUD ----------
+      function updateHUD() {
+        let h = "";
+        for (let i = 0; i < 3; i++) {
+          h += '<span class="heart' + (i < G.hearts ? "" : " lost") + '">❤</span>';
+        }
+        heartsEl.innerHTML = h;
+        scoreValEl.textContent = String(G.score);
+        bestValEl.textContent = "BEST " + G.best;
+        const showCombo = G.combo >= 2;
+        comboEl.classList.toggle("show", showCombo);
+        if (showCombo) comboEl.textContent = "🔥 콤보 " + G.combo;
+      }
+
+      function updateMeters() {
+        setMeter(rowA, fillA, valA, pan.cook[0], pan.down === 0);
+        setMeter(rowB, fillB, valB, pan.cook[1], pan.down === 1);
+      }
+
+      function setMeter(row, fill, val, c, isDown) {
+        const pct = clamp(c, 0, 100);
+        fill.style.width = pct.toFixed(1) + "%";
+        fill.style.background = rgb(faceRGB(c));
+        val.textContent = Math.round(c) + "%";
+        row.classList.toggle("cooking", isDown && G.state === "playing" && pan.mode === "rest");
+        row.classList.toggle("hot", c > GOLD_HI);
+      }
+
+      function updateStatusText() {
+        if (G.state !== "playing") return;
+        const down = pan.cook[pan.down];
+        const up = pan.cook[1 - pan.down];
+        const d = Math.hypot(pan.x, pan.y);
+        let msg;
+        if (pan.mode === "air") msg = "뒤집는 중!";
+        else if (d > panR * 0.78) msg = "가장자리! 팬 밖으로 떨어져요";
+        else if (down >= BURN - 6) msg = "탄다! 지금 뒤집어요";
+        else if (down > GOLD_HI) msg = "너무 익었어요 · 지금 뒤집기";
+        else if (down >= GOLD_LO && up < GOLD_LO) msg = "골든! 지금 뒤집기 좋아요";
+        else if (down >= GOLD_LO && up >= GOLD_LO) msg = "양면 골든!";
+        else if (up >= GOLD_LO && down < GOLD_LO) msg = "반대 면을 골든에 맞춰요";
+        else msg = "익는 중 " + Math.round(down) + "% · 화력존 가운데로";
+        statusText.textContent = msg;
+      }
+
+      // ---------- game flow ----------
+      function resetPancake() {
+        pan.x = (Math.random() - 0.5) * panR * 0.28;
+        pan.y = (Math.random() - 0.5) * panR * 0.28;
+        pan.vx = 0;
+        pan.vy = 0;
+        pan.cook = [0, 0];
+        pan.down = 0;
+        pan.mode = "spawn";
+        pan.t = 0;
+        pan.seed = Math.floor(Math.random() * 100000) + 1;
+        buildSpots();
+        bubbles.length = 0;
+        updateMeters();
+      }
+
+      function startGame() {
+        G.state = "playing";
+        G.score = 0;
+        G.hearts = 3;
+        G.combo = 0;
+        G.served = 0;
+        shake = 0;
+        steam.length = 0;
+        sparks.length = 0;
+        floats.length = 0;
+        overlay.classList.remove("show");
+        flipBtn.disabled = false;
+        resetPancake();
+        updateHUD();
+        statusText.textContent = "기울여서 팬 가운데에서 굽기";
+        enableSensors();
+      }
+
+      function gameOver() {
+        G.state = "over";
+        if (G.score > G.best) {
+          G.best = G.score;
+          localStorage.setItem("pancake_best_score", String(G.best));
+        }
+        updateHUD();
+        overlayEmoji.textContent = "🥞";
+        overlayTitle.textContent = "GAME OVER";
+        overlaySub.textContent = "팬이 식었어요. 한 번 더 달궈 볼까요?";
+        overlayList.style.display = "none";
+        overlayExtra.innerHTML =
+          '<div class="big-score">' + G.score + "점</div>" +
+          '<div class="record">완성 ' + G.served + "개 · 최고 " + G.best + "점</div>";
+        overlayBtn.textContent = "다시 도전";
+        overlay.classList.add("show");
+        flipBtn.disabled = true;
+        statusText.textContent = "게임 종료 · 최고 " + G.best + "점";
+      }
+
+      function loseHeart(msg) {
+        G.hearts = Math.max(0, G.hearts - 1);
+        G.combo = 0;
+        shake = 1;
+        floatText(msg, cx, cy - panR * 0.32, "var-danger", 15);
+        if (navigator.vibrate) navigator.vibrate([16, 40, 16]);
+        updateHUD();
+        if (G.hearts <= 0) {
+          gameOver();
+        } else {
+          resetPancake();
+        }
+      }
+
+      function startFall() {
+        if (pan.mode !== "rest") return;
+        pan.mode = "fall";
+        pan.t = 0;
+        const a = Math.atan2(pan.y, pan.x) || 0;
+        pan.fallDir = { x: Math.cos(a), y: Math.sin(a) };
+        bubbles.length = 0;
+        shake = Math.max(shake, 0.7);
+      }
+
+      function afterFall() {
+        loseHeart("떨어졌어요!");
+      }
+
+      function startBurn() {
+        burnSmoke();
+        loseHeart("새까맣게 탔어요!");
+      }
+
+      function triggerFlip() {
+        if (G.state !== "playing") return;
+        if (pan.mode !== "rest") return;
+        pan.mode = "air";
+        pan.t = 0;
+        pan.vx *= 0.4;
+        pan.vy *= 0.4;
+        bubbles.length = 0;
+        if (navigator.vibrate) navigator.vibrate(12);
+      }
+
+      function onLanded() {
+        shake = Math.max(shake, 0.45);
+        if (navigator.vibrate) navigator.vibrate(9);
+        dustPuff();
+        checkServe();
+      }
+
+      function checkServe() {
+        const a = pan.cook[0];
+        const b = pan.cook[1];
+        if (a >= GOLD_LO && a <= GOLD_HI && b >= GOLD_LO && b <= GOLD_HI) serve();
+      }
+
+      function serve() {
+        pan.mode = "serve";
+        pan.t = 0;
+        G.served += 1;
+        G.combo += 1;
+
+        const a = pan.cook[0];
+        const b = pan.cook[1];
+        const off = (Math.abs(a - IDEAL) + Math.abs(b - IDEAL)) / 2;
+        const base = Math.max(45, Math.round(102 - off * 3.4));
+        const mult = 1 + Math.min(G.combo - 1, 9) * 0.12;
+        const gain = Math.round(base * mult);
+
+        G.score += gain;
+        if (G.score > G.best) {
+          G.best = G.score;
+          localStorage.setItem("pancake_best_score", String(G.best));
+        }
+        updateHUD();
+
+        floatText("+ " + gain, cx + pan.x, cy + pan.y - panR * 0.45, "var-gold", 20);
+        floatText("완성!", cx + pan.x, cy + pan.y - panR * 0.2, "var-good", 14);
+        sparkle();
+        if (navigator.vibrate) navigator.vibrate([10, 30, 14, 30, 18]);
+        statusText.textContent = "완성! +" + gain + "점";
+      }
+
+      // ---------- particles ----------
+      function floatText(text, x, y, colorKind, size) {
+        floats.push({
+          text: text,
+          x: x,
+          y: y,
+          life: 1,
+          color: colorKind,
+          size: size || 15
+        });
+      }
+
+      function floatColor(kind) {
+        if (kind === "var-gold") return C.gold;
+        if (kind === "var-good") return C.good;
+        if (kind === "var-danger") return C.danger;
+        return C.text;
+      }
+
+      function sparkle() {
+        for (let i = 0; i < 22; i++) {
+          const a = Math.random() * TAU;
+          const sp = 40 + Math.random() * 130;
+          sparks.push({
+            x: cx + pan.x,
+            y: cy + pan.y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 40,
+            r: 1.4 + Math.random() * 2.4,
+            life: 1,
+            gold: Math.random() > 0.25
+          });
+        }
+      }
+
+      function dustPuff() {
+        for (let i = 0; i < 10; i++) {
+          const a = Math.random() * TAU;
+          steam.push({
+            x: cx + pan.x + Math.cos(a) * pan.r,
+            y: cy + pan.y + Math.sin(a) * pan.r * 0.9,
+            r: 3 + Math.random() * 4,
+            life: 0.7,
+            rise: 8 + Math.random() * 10,
+            phase: Math.random() * TAU,
+            warm: true
+          });
+        }
+      }
+
+      function burnSmoke() {
+        for (let i = 0; i < 18; i++) {
+          steam.push({
+            x: cx + pan.x + (Math.random() - 0.5) * pan.r * 1.5,
+            y: cy + pan.y + (Math.random() - 0.5) * pan.r,
+            r: 8 + Math.random() * 12,
+            life: 1,
+            rise: 26 + Math.random() * 26,
+            phase: Math.random() * TAU,
+            warm: false
+          });
+        }
+      }
+
+      function updateParticles(dt) {
+        for (let i = steam.length - 1; i >= 0; i--) {
+          const p = steam[i];
+          p.life -= dt * 0.5;
+          p.y -= p.rise * dt;
+          p.x += Math.sin(G.time * 2.2 + p.phase) * 9 * dt;
+          p.r += dt * 9;
+          if (p.life <= 0) steam.splice(i, 1);
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.life -= dt * 1.6;
+          s.vy += 240 * dt;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.vx *= 1 - 1.6 * dt;
+          if (s.life <= 0) sparks.splice(i, 1);
+        }
+        for (let i = floats.length - 1; i >= 0; i--) {
+          const f = floats[i];
+          f.life -= dt * 0.85;
+          f.y -= 34 * dt;
+          if (f.life <= 0) floats.splice(i, 1);
+        }
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          b.life -= dt * 1.1;
+          b.y -= dt * 0.08;
+          if (b.life <= 0) bubbles.splice(i, 1);
+        }
+      }
+
+      function updateCooking(dt, heat) {
+        if (heat < 0.35) return;
+        steamTimer -= dt;
+        if (steamTimer <= 0) {
+          steamTimer = 0.1 + Math.random() * 0.14;
+          steam.push({
+            x: cx + pan.x + (Math.random() - 0.5) * pan.r * 1.5,
+            y: cy + pan.y + (Math.random() - 0.5) * pan.r * 0.9,
+            r: 4 + Math.random() * 6,
+            life: 0.9,
+            rise: 18 + Math.random() * 16,
+            phase: Math.random() * TAU,
+            warm: true
+          });
+        }
+        const c = pan.cook[pan.down];
+        if (c > 10 && c < 104 && Math.random() < dt * 7 * heat) {
+          const a = Math.random() * TAU;
+          const rr = Math.sqrt(Math.random()) * 0.78;
+          bubbles.push({
+            x: Math.cos(a) * rr,
+            y: Math.sin(a) * rr * 0.94,
+            r: 0.02 + Math.random() * 0.03,
+            life: 0.6 + Math.random() * 0.5
+          });
+        }
+      }
+
+      // ---------- update ----------
+      function updateTilt(dt) {
+        let tx = 0;
+        let ty = 0;
+        if (drag.active && drag.moved) {
+          tx = drag.tx;
+          ty = drag.ty;
+        } else if (sensorActive) {
+          tx = clamp(rawGamma - zeroGamma, -MAX_TILT, MAX_TILT);
+          ty = -clamp(rawBeta - zeroBeta, -MAX_TILT, MAX_TILT);
+        }
+        const k = Math.min(1, dt * 12);
+        smoothX += (tx - smoothX) * k;
+        smoothY += (ty - smoothY) * k;
+      }
+
+      function updateGame(dt) {
+        if (G.state !== "playing") return;
+
+        if (pan.mode === "spawn") {
+          pan.t += dt / 0.42;
+          if (pan.t >= 1) {
+            pan.t = 0;
+            pan.mode = "rest";
+          }
+          return;
+        }
+
+        if (pan.mode === "serve") {
+          pan.t += dt / 0.85;
+          if (pan.t >= 1) resetPancake();
+          return;
+        }
+
+        if (pan.mode === "fall") {
+          pan.t += dt / 0.65;
+          if (pan.t >= 1) afterFall();
+          return;
+        }
+
+        if (pan.mode === "air") {
+          pan.t += dt / FLIP_DUR;
+          if (pan.t >= 1) {
+            pan.t = 0;
+            pan.mode = "rest";
+            pan.down = 1 - pan.down;
+            onLanded();
+          }
+          return;
+        }
+
+        // resting on the pan
+        const ax = (smoothX / MAX_TILT) * panR * 2.6;
+        const ay = (smoothY / MAX_TILT) * panR * 2.6;
+        pan.vx += ax * dt;
+        pan.vy += ay * dt;
+        const damp = Math.exp(-FRICTION * dt);
+        pan.vx *= damp;
+        pan.vy *= damp;
+        pan.x += pan.vx * dt;
+        pan.y += pan.vy * dt;
+
+        const d = Math.hypot(pan.x, pan.y);
+        if (d > panR - pan.r * 0.35) {
+          startFall();
+          return;
+        }
+
+        let heat;
+        if (d <= fireR) {
+          heat = 1;
+        } else {
+          heat = clamp(1 - ((d - fireR) / (panR * 0.26)) * 0.74, 0.26, 1);
+        }
+
+        pan.cook[pan.down] += COOK_RATE * heat * dt;
+        if (pan.cook[pan.down] >= BURN) {
+          startBurn();
+          return;
+        }
+
+        updateCooking(dt, heat);
+        checkServe();
+      }
+
+      // ---------- drawing ----------
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawKitchen() {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, C.bgTop);
+        g.addColorStop(1, C.bgBottom);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        // warm pool of light over the counter
+        const lg = ctx.createRadialGradient(cx, cy - panR * 0.3, panR * 0.2, cx, cy, panR * 2.1);
+        lg.addColorStop(0, C.glow);
+        lg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, 0, W, H);
+
+        // faint counter grain
+        ctx.save();
+        ctx.globalAlpha = 0.045;
+        ctx.strokeStyle = C.text;
+        ctx.lineWidth = 1;
+        const gap = Math.max(18, H / 14);
+        for (let y = gap; y < H; y += gap) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.bezierCurveTo(W * 0.3, y - 3, W * 0.65, y + 4, W, y - 1);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // vignette
+        const vg = ctx.createRadialGradient(cx, cy, panR * 1.15, cx, cy, Math.max(W, H) * 0.82);
+        vg.addColorStop(0, "rgba(0,0,0,0)");
+        vg.addColorStop(1, "rgba(0,0,0,0.34)");
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawPan() {
+        // ---- handle (behind the body)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.42);
+
+        const hx = panR * 0.86;
+        const hw = panR * 0.78;
+        const hh = panR * 0.24;
+        const hg = ctx.createLinearGradient(hx, -hh / 2, hx, hh / 2);
+        hg.addColorStop(0, "#4a423b");
+        hg.addColorStop(0.35, "#332d28");
+        hg.addColorStop(0.62, "#211d1a");
+        hg.addColorStop(1, "#151210");
+        ctx.fillStyle = hg;
+        roundRect(hx, -hh / 2, hw, hh, hh * 0.42);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255,226,190,0.10)";
+        roundRect(hx + hh * 0.4, -hh * 0.32, hw * 0.62, hh * 0.1, hh * 0.05);
+        ctx.fill();
+
+        // hanging hole
+        ctx.fillStyle = "#0d0a08";
+        ctx.beginPath();
+        ctx.arc(hx + hw * 0.78, 0, panR * 0.055, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,220,180,0.14)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+
+        // ---- body shadow
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, panR, 0, TAU);
+        ctx.shadowColor = "rgba(0,0,0,0.55)";
+        ctx.shadowBlur = panR * 0.3;
+        ctx.shadowOffsetY = panR * 0.1;
+        ctx.fillStyle = "#16120f";
+        ctx.fill();
+        ctx.restore();
+
+        // ---- outer rim
+        const rimG = ctx.createRadialGradient(
+          cx - panR * 0.35, cy - panR * 0.4, panR * 0.1,
+          cx, cy, panR
+        );
+        rimG.addColorStop(0, "#4d453e");
+        rimG.addColorStop(0.55, "#2f2823");
+        rimG.addColorStop(1, "#141010");
+        ctx.beginPath();
+        ctx.arc(cx, cy, panR, 0, TAU);
+        ctx.fillStyle = rimG;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, panR * 0.975, 0, TAU);
+        ctx.strokeStyle = "rgba(255,224,186,0.16)";
+        ctx.lineWidth = panR * 0.028;
+        ctx.stroke();
+
+        // ---- cooking surface
+        const bedG = ctx.createRadialGradient(
+          cx - panR * 0.2, cy - panR * 0.25, panR * 0.08,
+          cx, cy, panR * 0.93
+        );
+        bedG.addColorStop(0, "#2a2320");
+        bedG.addColorStop(0.62, "#1c1714");
+        bedG.addColorStop(1, "#100d0b");
+        ctx.beginPath();
+        ctx.arc(cx, cy, panR * 0.915, 0, TAU);
+        ctx.fillStyle = bedG;
+        ctx.fill();
+
+        // seasoning speckles
+        const rnd = mulberry32(9137);
+        ctx.fillStyle = "rgba(255,235,205,0.05)";
+        for (let i = 0; i < 90; i++) {
+          const a = rnd() * TAU;
+          const rr = Math.sqrt(rnd()) * panR * 0.9;
+          const s = 0.6 + rnd() * 1.8;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, s, 0, TAU);
+          ctx.fill();
+        }
+
+        // ---- heat
+        const pulse = 0.5 + 0.5 * Math.sin(G.time * 2.2);
+        const heatG = ctx.createRadialGradient(cx, cy, panR * 0.05, cx, cy, fireR * 1.75);
+        const heatA = 0.16 + pulse * 0.07;
+        heatG.addColorStop(0, "rgba(255,150,60," + (heatA + 0.1).toFixed(3) + ")");
+        heatG.addColorStop(0.55, "rgba(255,120,40," + heatA.toFixed(3) + ")");
+        heatG.addColorStop(1, "rgba(255,90,20,0)");
+        ctx.beginPath();
+        ctx.arc(cx, cy, fireR * 1.75, 0, TAU);
+        ctx.fillStyle = heatG;
+        ctx.fill();
+
+        // fire-zone ring
+        ctx.save();
+        ctx.setLineDash([panR * 0.045, panR * 0.055]);
+        ctx.lineWidth = Math.max(1, panR * 0.012);
+        ctx.strokeStyle = "rgba(255,170,90," + (0.28 + pulse * 0.16).toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(cx, cy, fireR, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+
+        // cool rim of the bed
+        ctx.beginPath();
+        ctx.arc(cx, cy, panR * 0.915, 0, TAU);
+        ctx.strokeStyle = "rgba(0,0,0,0.4)";
+        ctx.lineWidth = panR * 0.02;
+        ctx.stroke();
+
+        // ---- edge danger glow when the pancake is near the rim
+        if (G.state === "playing" && pan.mode === "rest") {
+          const d = Math.hypot(pan.x, pan.y);
+          const near = clamp((d - panR * 0.6) / (panR * 0.32), 0, 1);
+          if (near > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = near * 0.5 * (0.6 + pulse * 0.4);
+            ctx.strokeStyle = C.danger;
+            ctx.lineWidth = panR * 0.03;
+            ctx.beginPath();
+            ctx.arc(cx, cy, panR * 0.9, 0, TAU);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawPancake() {
+        const t = pan.t;
+        let lift = 0;
+        let cam = 1;
+        let ryFactor = 0.94;
+        let rot = 0;
+        let alpha = 1;
+        let outX = 0;
+        let outY = 0;
+        let shrink = 1;
+        let spinning = false;
+        let upFace = 1 - pan.down;
+
+        if (pan.mode === "spawn") {
+          const e = easeOut(t);
+          lift = -panR * 0.95 * (1 - e);
+          shrink = 0.9 + 0.1 * e;
+        } else if (pan.mode === "air") {
+          const a = Math.PI * t;
+          lift = -Math.sin(a) * pan.r * 2.3;
+          cam = 1 + 0.34 * Math.sin(a);
+          ryFactor = 0.94 * Math.max(0.08, Math.abs(Math.cos(a)));
+          rot = -0.26 * Math.sin(a);
+          upFace = t < 0.5 ? 1 - pan.down : pan.down;
+          spinning = true;
+        } else if (pan.mode === "fall") {
+          const e = t;
+          outX = pan.fallDir.x * panR * 0.55 * e;
+          outY = pan.fallDir.y * panR * 0.55 * e + panR * 0.4 * e * e;
+          shrink = 1 - 0.5 * e;
+          alpha = 1 - e * e;
+          rot = e * 0.9;
+        } else if (pan.mode === "serve") {
+          const e = easeOut(Math.min(1, t * 1.5));
+          lift = -panR * 0.3 * e;
+          shrink = 1 + 0.26 * e;
+          alpha = 1 - Math.pow(t, 3);
+          rot = 0.34 * e;
+        }
+
+        const bx = cx + pan.x + outX;
+        const by = cy + pan.y + outY;
+        const rx = pan.r * cam * shrink;
+        const ry = pan.r * ryFactor * cam * shrink;
+
+        // shadow on the pan
+        const shadowFade = clamp(1 - Math.abs(lift) / (panR * 1.05), 0.1, 1);
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.34 * shadowFade;
+        ctx.fillStyle = "#000";
+        ctx.beginPath();
+        ctx.ellipse(bx + pan.r * 0.06, cy + pan.y + outY + pan.r * 0.2, rx * 0.98, ry * 1.02, 0, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(bx, by + lift);
+        if (rot) ctx.rotate(rot);
+
+        const cookUp = pan.cook[upFace];
+        const cRGB = faceRGB(cookUp);
+
+        // thick edge
+        if (!spinning) {
+          ctx.beginPath();
+          ctx.ellipse(0, pan.r * 0.085, rx * 0.995, ry * 0.99, 0, 0, TAU);
+          ctx.fillStyle = rgb(cRGB, 0.62, -8);
+          ctx.fill();
+        }
+
+        // face
+        const faceG = ctx.createRadialGradient(-rx * 0.32, -ry * 0.38, rx * 0.06, 0, 0, rx * 1.02);
+        faceG.addColorStop(0, rgb(cRGB, 1.12, 12));
+        faceG.addColorStop(0.55, rgb(cRGB, 1, 0));
+        faceG.addColorStop(1, rgb(cRGB, 0.8, -10));
+
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, Math.max(1, ry), 0, 0, TAU);
+        ctx.fillStyle = faceG;
+        ctx.fill();
+
+        // browned spots / blotches, clipped to the face
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, Math.max(1, ry), 0, 0, TAU);
+        ctx.clip();
+
+        const browning = clamp((cookUp - 16) / 66, 0, 1);
+        for (let i = 0; i < spots.length; i++) {
+          const sp = spots[i];
+          const local = clamp((browning - sp.delay) / (1 - sp.delay), 0, 1);
+          if (local <= 0.01) continue;
+          ctx.globalAlpha = alpha * local * 0.5;
+          ctx.fillStyle = "rgba(112,62,26,0.9)";
+          ctx.beginPath();
+          ctx.ellipse(
+            sp.x * rx, sp.y * ry,
+            sp.r * rx * local, sp.r * ry * local, 0, 0, TAU
+          );
+          ctx.fill();
+        }
+        ctx.globalAlpha = alpha;
+
+        // fine speckles when golden
+        if (cookUp > 55) {
+          const sr = mulberry32(pan.seed + 7);
+          ctx.fillStyle = "rgba(92,50,20,0.5)";
+          for (let i = 0; i < 26; i++) {
+            const a = sr() * TAU;
+            const rr = Math.sqrt(sr()) * 0.8;
+            const sz = 0.008 + sr() * 0.014;
+            ctx.globalAlpha = alpha * clamp((cookUp - 55) / 40, 0, 0.7);
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * rr * rx, Math.sin(a) * rr * ry, sz * rx, 0, TAU);
+            ctx.fill();
+          }
+          ctx.globalAlpha = alpha;
+        }
+
+        // raw batter gloss
+        if (cookUp < 40) {
+          const gloss = ctx.createRadialGradient(-rx * 0.3, -ry * 0.4, rx * 0.04, -rx * 0.1, -ry * 0.1, rx * 0.9);
+          gloss.addColorStop(0, "rgba(255,255,255,0.34)");
+          gloss.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = gloss;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, Math.max(1, ry), 0, 0, TAU);
+          ctx.fill();
+        }
+
+        // bubbles rising on the surface
+        for (let i = 0; i < bubbles.length; i++) {
+          const b = bubbles[i];
+          const br = Math.max(0.8, b.r * rx * (0.6 + b.life));
+          ctx.globalAlpha = alpha * clamp(b.life, 0, 1) * 0.85;
+          ctx.beginPath();
+          ctx.ellipse(b.x * rx, b.y * ry, br, br * 0.75, 0, 0, TAU);
+          ctx.fillStyle = "rgba(255,247,228,0.55)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(120,70,30,0.45)";
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = alpha;
+        ctx.restore();
+
+        // crisp rim
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, Math.max(1, ry), 0, 0, TAU);
+        ctx.strokeStyle = rgb(cRGB, 0.68, -6);
+        ctx.lineWidth = Math.max(1.2, rx * 0.055);
+        ctx.stroke();
+
+        // inner soft highlight + golden glow cue
+        ctx.beginPath();
+        ctx.ellipse(-rx * 0.06, -ry * 0.08, rx * 0.8, Math.max(1, ry * 0.8), 0, 0, TAU);
+        ctx.strokeStyle = "rgba(255,240,210," + (0.07 + browning * 0.08).toFixed(3) + ")";
+        ctx.lineWidth = rx * 0.03;
+        ctx.stroke();
+
+        if (cookUp >= GOLD_LO && cookUp <= GOLD_HI) {
+          const p = 0.5 + 0.5 * Math.sin(G.time * 6);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx * 1.02, Math.max(1, ry * 1.02), 0, 0, TAU);
+          ctx.strokeStyle = C.gold;
+          ctx.globalAlpha = alpha * (0.25 + p * 0.35);
+          ctx.lineWidth = Math.max(1.5, rx * 0.05);
+          ctx.stroke();
+          ctx.globalAlpha = alpha;
+        }
+
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        for (let i = 0; i < steam.length; i++) {
+          const p = steam[i];
+          const a = clamp(p.life, 0, 1) * 0.16;
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.warm ? "#fff3e2" : "#3b2b22";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, TAU);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (let i = 0; i < sparks.length; i++) {
+          const s = sparks[i];
+          ctx.globalAlpha = clamp(s.life, 0, 1);
+          ctx.fillStyle = s.gold ? "#ffcf7a" : "#fff6e6";
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r * clamp(s.life, 0.2, 1), 0, TAU);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawFloats() {
+        for (let i = 0; i < floats.length; i++) {
+          const f = floats[i];
+          const a = clamp(f.life * 1.6, 0, 1);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = floatColor(f.color);
+          ctx.font = "800 " + f.size + "px Pretendard, -apple-system, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(f.text, f.x, f.y);
+        }
+        ctx.globalAlpha = 1;
+        ctx.textAlign = "start";
+        ctx.textBaseline = "alphabetic";
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        ctx.save();
+        if (shake > 0) {
+          const s = shake * 7;
+          ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
+        }
+
+        drawKitchen();
+        drawPan();
+        drawPancake();
+        drawParticles();
+        drawFloats();
+
+        ctx.restore();
+      }
+
+      // ---------- loop ----------
+      let last = performance.now();
+      function frame(now) {
+        let dt = (now - last) / 1000;
+        last = now;
+        if (!isFinite(dt) || dt < 0) dt = 0;
+        dt = Math.min(dt, 0.05);
+
+        G.time += dt;
+        if (shake > 0) shake = Math.max(0, shake - dt * 3.2);
+
+        updateTilt(dt);
+        updateGame(dt);
+        updateParticles(dt);
+
+        meterTimer += dt;
+        if (meterTimer > 0.08) {
+          meterTimer = 0;
+          updateMeters();
+        }
+        statusTimer += dt;
+        if (statusTimer > 0.18) {
+          statusTimer = 0;
+          updateStatusText();
+        }
+
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      // ---------- sensors ----------
+      function onOrientation(e) {
+        if (e.gamma === null || e.beta === null) return;
+        rawGamma = e.gamma;
+        rawBeta = e.beta;
+        if (!sensorActive) {
+          sensorActive = true;
+          sensorBtn.classList.remove("show");
+          if (!hasCalibration) {
+            zeroGamma = clamp(rawGamma, -25, 25);
+            zeroBeta = clamp(rawBeta, -35, 55);
+            hasCalibration = true;
+          }
+          statusText.textContent = "센서 연결됨 · 폰을 기울여 보세요";
+        }
+      }
+
+      function onMotion(e) {
+        const a = e.accelerationIncludingGravity;
+        if (!a) return;
+        const mag = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+        accAvg = accAvg * 0.88 + mag * 0.12;
+        const dev = mag - accAvg;
+        const now = performance.now();
+        if (dev > 6.2 && now - lastJerk > 480) {
+          lastJerk = now;
+          triggerFlip();
+        }
+      }
+
+      async function enableSensors() {
+        if (sensorAsked) {
+          attachSensors();
+          return;
+        }
+        sensorAsked = true;
+        let granted = true;
+        try {
+          if (typeof DeviceOrientationEvent !== "undefined" &&
+              typeof DeviceOrientationEvent.requestPermission === "function") {
+            const r = await DeviceOrientationEvent.requestPermission();
+            if (r !== "granted") granted = false;
+          }
+          if (typeof DeviceMotionEvent !== "undefined" &&
+              typeof DeviceMotionEvent.requestPermission === "function") {
+            await DeviceMotionEvent.requestPermission();
+          }
+        } catch (err) {
+          granted = false;
+        }
+        attachSensors();
+        if (!granted) {
+          sensorBtn.classList.add("show");
+          sensorBtn.textContent = "📱 센서 켜기";
+          statusText.textContent = "센서 권한 필요 · 드래그로도 조작돼요";
+        }
+        setTimeout(() => {
+          if (!sensorActive) {
+            sensorBtn.classList.add("show");
+            statusText.textContent = "드래그로 팬을 기울이거나 센서를 켜세요";
+          }
+        }, 1600);
+      }
+
+      function attachSensors() {
+        if (attachSensors.done) return;
+        attachSensors.done = true;
+        window.addEventListener("deviceorientation", onOrientation, true);
+        window.addEventListener("devicemotion", onMotion, true);
+      }
+
+      function calibrate() {
+        if (sensorActive) {
+          zeroGamma = rawGamma;
+          zeroBeta = rawBeta;
+          hasCalibration = true;
+        }
+        smoothX = 0;
+        smoothY = 0;
+        pan.vx *= 0.25;
+        pan.vy *= 0.25;
+        if (navigator.vibrate) navigator.vibrate(8);
+        if (G.state === "playing") statusText.textContent = "현재 각도를 영점으로 맞췄어요";
+      }
+
+      // ---------- input ----------
+      flipBtn.addEventListener("click", () => triggerFlip());
+      calibrateBtn.addEventListener("click", () => calibrate());
+      overlayBtn.addEventListener("click", () => startGame());
+
+      sensorBtn.addEventListener("click", () => {
+        enableSensors();
+      });
+
+      stage.addEventListener("pointerdown", (e) => {
+        if (G.state !== "playing") return;
+        drag.active = true;
+        drag.moved = false;
+        drag.startX = e.clientX;
+        drag.startY = e.clientY;
+        drag.t0 = performance.now();
+        drag.tx = 0;
+        drag.ty = 0;
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!drag.active) return;
+        const dx = e.clientX - drag.startX;
+        const dy = e.clientY - drag.startY;
+        if (!drag.moved && Math.hypot(dx, dy) > 9) drag.moved = true;
+        if (drag.moved) {
+          const scale = MAX_TILT * 1.15 / Math.max(70, panR);
+          drag.tx = clamp(dx * scale, -MAX_TILT, MAX_TILT);
+          drag.ty = clamp(dy * scale, -MAX_TILT, MAX_TILT);
+        }
+      });
+
+      function endDrag(e) {
+        if (!drag.active) return;
+        const dt = performance.now() - drag.t0;
+        const wasTap = !drag.moved && dt < 380;
+        drag.active = false;
+        drag.tx = 0;
+        drag.ty = 0;
+        if (wasTap && e && e.type === "pointerup") triggerFlip();
+      }
+
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" || e.code === "Enter") {
+          if (G.state === "playing") {
+            e.preventDefault();
+            triggerFlip();
+          } else if (G.state === "ready" || G.state === "over") {
+            e.preventDefault();
+            startGame();
+          }
+        }
+      });
+
+      window.addEventListener("resize", resize);
+
+      if (window.matchMedia) {
+        const mq = window.matchMedia("(prefers-color-scheme: light)");
+        const onScheme = () => readPalette();
+        if (mq.addEventListener) mq.addEventListener("change", onScheme);
+        else if (mq.addListener) mq.addListener(onScheme);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        last = performance.now();
+      });
+
+      // ---------- boot ----------
+      window.__pancake = {
+        status: () => ({
+          state: G.state,
+          mode: pan.mode,
+          score: G.score,
+          best: G.best,
+          hearts: G.hearts,
+          combo: G.combo,
+          served: G.served,
+          cook: [Math.round(pan.cook[0] * 10) / 10, Math.round(pan.cook[1] * 10) / 10],
+          down: pan.down,
+          pos: [Math.round(pan.x), Math.round(pan.y)],
+          sensor: sensorActive,
+          panR: Math.round(panR)
+        }),
+        flip: () => triggerFlip(),
+        start: () => startGame(),
+        setCook: (a, b) => { pan.cook[0] = a; pan.cook[1] = b; }
+      };
+
+      readPalette();
+      resize();
+      buildSpots();
+      updateHUD();
+      updateMeters();
+      pan.mode = "rest";
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
