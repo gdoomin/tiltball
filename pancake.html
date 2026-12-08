@@ -1025,7 +1025,7 @@
             life: 0.9,
             rise: 18 + Math.random() * 16,
             phase: Math.random() * TAU,
-            warm: true
+            warm: pan.cook[pan.down] < 96
           });
         }
         const c = pan.cook[pan.down];
@@ -1367,13 +1367,15 @@
         if (rot) ctx.rotate(rot);
 
         const cookUp = pan.cook[upFace];
+        const cookDown = pan.cook[1 - upFace];
         const cRGB = faceRGB(cookUp);
+        const eRGB = faceRGB(Math.max(cookUp, cookDown * 0.94));
 
         // thick edge
         if (!spinning) {
           ctx.beginPath();
           ctx.ellipse(0, pan.r * 0.085, rx * 0.995, ry * 0.99, 0, 0, TAU);
-          ctx.fillStyle = rgb(cRGB, 0.72, -6);
+          ctx.fillStyle = rgb(eRGB, 0.72, -6);
           ctx.fill();
         }
 
@@ -1456,7 +1458,7 @@
         // crisp rim
         ctx.beginPath();
         ctx.ellipse(0, 0, rx, Math.max(1, ry), 0, 0, TAU);
-        ctx.strokeStyle = rgb(cRGB, 0.8, -4);
+        ctx.strokeStyle = rgb(eRGB, 0.8, -4);
         ctx.lineWidth = Math.max(1.2, rx * 0.06);
         ctx.stroke();
 
