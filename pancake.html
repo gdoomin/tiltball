@@ -1731,27 +1731,30 @@
       });
 
       // ---------- boot ----------
-      window.__pancake = {
-        status: () => ({
-          state: G.state,
-          mode: pan.mode,
-          score: G.score,
-          best: G.best,
-          hearts: G.hearts,
-          combo: G.combo,
-          served: G.served,
-          cook: [Math.round(pan.cook[0] * 10) / 10, Math.round(pan.cook[1] * 10) / 10],
-          down: pan.down,
-          pos: [Math.round(pan.x), Math.round(pan.y)],
-          sensor: sensorActive,
-          panR: Math.round(panR)
-        }),
-        flip: () => triggerFlip(),
-        start: () => startGame(),
-        setCook: (a, b) => { pan.cook[0] = a; pan.cook[1] = b; },
-        pause: () => { G.paused = true; },
-        resume: () => { G.paused = false; }
-      };
+      // small test handle, only on ?debug=1
+      if (new URLSearchParams(location.search).has("debug")) {
+        window.__pancake = {
+          status: () => ({
+            state: G.state,
+            mode: pan.mode,
+            score: G.score,
+            best: G.best,
+            hearts: G.hearts,
+            combo: G.combo,
+            served: G.served,
+            cook: [Math.round(pan.cook[0] * 10) / 10, Math.round(pan.cook[1] * 10) / 10],
+            down: pan.down,
+            pos: [Math.round(pan.x), Math.round(pan.y)],
+            sensor: sensorActive,
+            panR: Math.round(panR)
+          }),
+          flip: () => triggerFlip(),
+          start: () => startGame(),
+          setCook: (a, b) => { pan.cook[0] = a; pan.cook[1] = b; },
+          pause: () => { G.paused = true; },
+          resume: () => { G.paused = false; }
+        };
+      }
 
       readPalette();
       resize();
