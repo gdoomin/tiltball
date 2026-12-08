@@ -2,7 +2,7 @@
 
 폰을 기울이면 화면 속 공이 그 방향으로 굴러가는 HTML 미니게임입니다.
 
-**바로 플레이:** https://gdoomin.github.io/tilt-ball/
+**바로 플레이:** https://gdoomin.github.io/tiltball/
 
 ## 사용법
 - 안드로이드 크롬/삼성 인터넷에서 위 주소를 엽니다.
