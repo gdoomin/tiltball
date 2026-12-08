@@ -1058,7 +1058,7 @@
       }
 
       function updateGame(dt) {
-        if (G.state !== "playing") return;
+        if (G.state !== "playing" || G.paused) return;
 
         if (pan.mode === "spawn") {
           pan.t += dt / 0.42;
@@ -1748,7 +1748,9 @@
         }),
         flip: () => triggerFlip(),
         start: () => startGame(),
-        setCook: (a, b) => { pan.cook[0] = a; pan.cook[1] = b; }
+        setCook: (a, b) => { pan.cook[0] = a; pan.cook[1] = b; },
+        pause: () => { G.paused = true; },
+        resume: () => { G.paused = false; }
       };
 
       readPalette();
