@@ -30,7 +30,7 @@
   /* ---------- HUD ---------- */
   .hud{
     position:fixed;inset:0;pointer-events:none;z-index:10;
-    padding:calc(10px + env(safe-area-inset-top)) 14px 0;
+    padding:calc(10px + env(safe-area-inset-top)) max(14px, calc(50% - 280px)) 0;
     display:flex;flex-direction:column;gap:6px;
     text-shadow:0 0 12px rgba(34,230,255,.35);
   }
@@ -70,7 +70,7 @@
   /* ---------- Dock ---------- */
   .dock{
     position:fixed;left:0;right:0;bottom:0;z-index:15;pointer-events:none;
-    padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    padding:8px max(10px, calc(50% - 280px)) calc(8px + env(safe-area-inset-bottom));
     display:grid;grid-template-columns:1fr 1.25fr 1fr 1fr;gap:7px;
     background:linear-gradient(180deg,rgba(7,9,19,0),rgba(7,9,19,.82) 38%);
   }
